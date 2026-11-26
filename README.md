@@ -8,6 +8,8 @@ It covers **CHD, PBP, CDI, VCD, CSO/ZSO, ECM, ISO, CUE/BIN, GDI** (PlayStation, 
 
 It is portable: one folder, nothing installed. CHD conversions are done by `chdman` from the [MAME](https://github.com/mamedev/mame) project; every other format is handled by the program's own code.
 
+This repository adds a Linux AppImage build to [Mr-Shizzy's Game Format Converter](https://github.com/Mr-Shizzy/Game-Format-Converter). The original application and its existing credits remain the work of their respective authors.
+
 ![Game Format Converter, dark theme](docs/screenshot-dark.png)
 
 <details>
@@ -132,6 +134,20 @@ Windows 10/11, 64-bit. Python is not needed. Settings are saved in `chd_manager_
 **Right-click menu (optional):** *Settings, Output, Add the right-click menu* adds "Convert with Game Format Converter", "Convert with Game Format Converter to" and "Add to Game Format Converter" for your user only, and *Remove the right-click menu* takes them out again. On Windows 11 they appear under *Show more options*.
 
 ### Linux (experimental)
+
+For a Linux AppImage, build it using the steps below or download one if available, make the `.AppImage` executable (in its file properties, or with `chmod +x Game-Format-Converter-*.AppImage`), and open it. It includes Python, tkinter and zstandard. Install `chdman` through your distribution (for example `mame-tools`) for CHD conversions; optional system tools such as Dolphin's `dolphin-tool` are still separate. Settings, logs, downloaded game data and keys are kept in `${XDG_DATA_HOME:-~/.local/share}/game-format-converter/`. File-manager menu entries point to the AppImage, so reinstall those entries if you move it. Update the AppImage manually; the in-app update link points to the original project's release page. Some systems need FUSE to run AppImages; alternatively launch it with `--appimage-extract-and-run`.
+
+To build an AppImage on Linux for the current CPU architecture, install Python 3 with tkinter and `appimagetool`, then run:
+
+```sh
+python3 -m venv build/appimage-venv
+build/appimage-venv/bin/pip install pyinstaller zstandard
+PYTHON=build/appimage-venv/bin/python ./build-appimage.sh
+```
+
+The executable is written to `dist/`. Set `APPIMAGETOOL` to its path if it is not on `PATH`. Build on an older compatible Linux distribution when distributing the result to other systems: the packaged libraries depend on the build system's glibc and architecture. The build does not bundle `chdman` or tkdnd; install tkdnd separately for drag and drop.
+
+The x86-64 AppImage was built on Arch Linux and checked by opening the application and converting a small test image to CHD with the installed `chdman`. Other distributions and Steam Deck have not been tested with this AppImage.
 
 Download `Game-Format-Converter-<version>-source.zip`, unzip it, and run `./chd-manager.sh`. It needs `python3` with tkinter and a `chdman` (for example the `mame-tools` package); if something is missing the launcher says what, why, and the exact command, and asks before running anything. Optional: `tkdnd` for drag and drop, `python3-zstandard` for RVZ, ZSO, ZAR, NUP and the 3DS compressed formats. The Windows-only parts are replaced or switched off (your desktop's trash instead of the Recycle Bin, no chdman updater). Settings, the log and the right-click menu (a KDE Dolphin service menu, GNOME Files scripts and an "Open with" entry, all inside your own `~/.local/share`) work on Linux; see *More, What to install (and why)* in the app.
 
@@ -262,6 +278,8 @@ Everything below was run on Windows 11 with chdman 0.289 unless it says otherwis
 
 ## Credits and license
 
+- Game Format Converter was created, designed and tested by [Mr-Shizzy](https://github.com/Mr-Shizzy). This fork's Linux AppImage packaging was added by Richard Thomas (icemanx7), with assistance from OpenAI Codex.
+- The AppImage is built using [PyInstaller](https://pyinstaller.org/) and [appimagetool](https://github.com/AppImage/appimagetool), and includes Python, Tcl/Tk and zstandard. Their authors and maintainers make this packaging possible.
 - `chdman` is from the [MAME](https://github.com/mamedev/mame) project and its authors. This program is not made by, affiliated with, or endorsed by MAME. "MAME" is a registered trademark of Gregory Ember.
 - The GameCube and Wii disc code is a Python port of parts of the [Dolphin](https://github.com/dolphin-emu/dolphin) emulator's DiscIO code (GPL-2.0-or-later), and is the reason this project is GPL. Not affiliated with Dolphin.
 - The other formats were written from public format descriptions and by reading open-source projects, without copying their code: [ZArchive](https://github.com/Exzap/ZArchive) (Xbox 360 ZAR) and `extract-xiso` (Xbox images); the [Free60](https://free60.org) notes on the Xbox 360 package format (Games on Demand); [RPCS3](https://github.com/RPCS3/rpcs3) (PS3 packages) and Estwald's `makeps3iso` (PS3 ISOs); [NSC Builder](https://github.com/julesontheroad/NSC_BUILDER) and [NSP-Box](https://github.com/smarkyie/NSP-Box) (Switch), and the [NUP specification](https://github.com/a55uka/nup); [Azahar](https://github.com/azahar-emu/azahar) (its Z3DS compressed format; its code is GPL-3 and none of it is copied) and [3dsconv](https://github.com/ihaveamac/3dsconv) (the CIA layout, which was used as a cross-check); `maxcso` (CSO version 2); and the format notes at 3dbrew.
@@ -270,4 +288,4 @@ Everything below was run on Windows 11 with chdman 0.289 unless it says otherwis
 - Built with help from Claude (Anthropic); designed and tested by Mr-Shizzy.
 - Unofficial: this project is not affiliated with Sony, Microsoft, Nintendo, Sega or any emulator named above. It includes no games, BIOS files, firmware, keys or other copyrighted game content. Use it only with games you own.
 
-Game Format Converter is free software under the [GNU General Public License, version 3 or (at your option) any later version](LICENSE). The Windows release also bundles chdman, Python, Tcl/Tk and zstandard, whose licenses are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+Game Format Converter is free software under the [GNU General Public License, version 3 or (at your option) any later version](LICENSE). Third-party notices, including those for Python, Tcl/Tk and zstandard, are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).

@@ -41,7 +41,12 @@ from tkinter import filedialog, messagebox, ttk
 APP_NAME = "Game Format Converter"
 APP_VER = "2.1.1"
 FROZEN = getattr(sys, "frozen", False)          # True when running as the packaged .exe
-HERE = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent
+APPIMAGE = os.environ.get("APPIMAGE") if sys.platform.startswith("linux") and FROZEN else None
+if APPIMAGE:
+    HERE = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local" / "share")) / "game-format-converter"
+    HERE.mkdir(parents=True, exist_ok=True)
+else:
+    HERE = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent
 SETTINGS_FILE = HERE / "chd_manager_settings.json"
 LOG_MAX = 1_000_000                 # the log file is started afresh (the old one kept once) when it passes this size
 
@@ -578,7 +583,7 @@ def ver_tuple(s):
 
 def app_asset_kind():
     """Which download of a release fits this install: the Windows exe zip, or the program source (Linux, macOS, Windows-from-source)."""
-    return "win64" if (FROZEN or os.name == "nt") else "source"
+    return "win64" if os.name == "nt" else "source"
 
 
 def parse_app_release(data, kind):
@@ -9383,6 +9388,8 @@ def linux_data_home():
 
 def linux_program():
     """[the command that starts this program] as a list: the launcher script next to it, or python + this script."""
+    if APPIMAGE:
+        return [str(Path(APPIMAGE).resolve())]
     here = Path(__file__).resolve()
     sh = here.with_name("chd-manager.sh")
     return [str(sh)] if sh.is_file() else [sys.executable, str(here)]
@@ -15468,8 +15475,8 @@ class App:
         if self.running:
             self.notify("Wait for the current jobs to finish, then click the update badge again.")
             return
-        mode = "exe" if FROZEN else "page"
-        if FROZEN:
+        mode = "exe" if FROZEN and os.name == "nt" else "page"
+        if FROZEN and os.name == "nt":
             msg = (f"Game Format Converter {new_v} is available (you have {APP_VER}).\n\n{notes}\n\n"
                    f"Update now? It downloads {info['name']} ({fmt_size(info['size'])}) from github.com/{APP_REPO}, "
                    "checks its SHA-256, test-runs it, and restarts into the new version. "
@@ -15483,6 +15490,7 @@ class App:
         else:
             why = ("This release has no download for this kind of install." if can_self_update_source() and not info.get("url")
                    else "This copy's folder can't be written to." if can_self_update_source() and not os.access(HERE, os.W_OK)
+                   else "This AppImage cannot update itself." if APPIMAGE
                    else "You're running the script version, so it can't replace itself.")
             msg = (f"Game Format Converter {new_v} is available (you have {APP_VER}).\n\n{notes}\n\n"
                    f"{why} 'Update now' opens the download page.")
